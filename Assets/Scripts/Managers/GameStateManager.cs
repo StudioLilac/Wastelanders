@@ -118,7 +118,7 @@ public class GameStateManager : PersistentSingleton<GameStateManager>
         if (!isFadingOut)
         {
             isFadingOut = true;
-            yield return StartCoroutine(UIFadeScreenManager.Instance.FadeInDarkScreen(0.3f));
+            yield return StartCoroutine(UIFadeScreenManager.Instance.FadeInDarkScreen(0.2f));
             yield return new WaitForSeconds(0.1f);
             SaveLoadSystem.Instance.SaveGame();
             SceneManager.LoadScene(scene);
