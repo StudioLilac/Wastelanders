@@ -217,8 +217,20 @@ namespace UI_Toolkit
         {
             deckInfoLabel.style.display = visible ? DisplayStyle.Flex : DisplayStyle.None;
         }
-        
-        public void FadeChildren() {
+
+        private void Update()
+        {
+            if (Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift))
+            {
+                UnfadeChildren();
+            } else
+            {
+                FadeChildren();
+            }
+        }
+
+
+        private void FadeChildren() {
             if (childrenFaded) return;
             foreach (VisualElement child in childrenElem.Children())
             {
@@ -227,7 +239,7 @@ namespace UI_Toolkit
             childrenFaded = true;
         }
 
-        public void UnfadeChildren()
+        private void UnfadeChildren()
         {
             if (!childrenFaded) return;
             foreach (VisualElement child in childrenElem.Children())
