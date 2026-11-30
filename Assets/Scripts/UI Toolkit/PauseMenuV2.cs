@@ -9,6 +9,9 @@ using UnityEngine.UIElements;
 
 namespace UI_Toolkit
 {
+    public record DoubleSpeedChangedEvent(bool enabled) : IEvent;
+    public record PauseStateChangedEvent(bool paused) : IEvent;
+
     public class PauseMenuV2 : MonoBehaviour
     {
         public UIDocument rootDocument;
@@ -27,10 +30,12 @@ namespace UI_Toolkit
 
         private State state;
         private State previousState;
+#nullable enable
+        private Action? dismissCombatGuard = null;
 
         // Retained legacy cruft for compat.
         public static bool IsPaused;
-        public static event Action DidPause;
+        public static event Action? DidPause;
         
         // is the cursor over an element that should "block/consume" click events?
         // needed for compatability between PauseMenuV2 and Unity native UI elements.
@@ -96,6 +101,7 @@ namespace UI_Toolkit
         {
             SetState(State.Unpaused);
             HideTooltip();
+            dismissCombatGuard?.Invoke();
             new PauseStateChangedEvent(false).Invoke();
             SaveLoadSystem.Instance.SavePreferences();
         }
@@ -148,6 +154,40 @@ namespace UI_Toolkit
                 evt.StopPropagation();
                 evt.StopImmediatePropagation();
             });
+        }
+
+        private record LeaveCombatGuard(Button Button, string DefaultText, string ConfirmText, Action OnConfirm);
+
+        private void RegisterLeaveCombatElement(LeaveCombatGuard leaveCombat)
+        {
+            const string ArmedClass = "combat-exit--armed";
+            void ArmVisual(LeaveCombatGuard e)
+            {
+                e.Button.text = e.ConfirmText;
+                e.Button.AddToClassList(ArmedClass);
+            }
+            void RestoreVisual(LeaveCombatGuard e)
+            {
+                e.Button.text = e.DefaultText;
+                e.Button.RemoveFromClassList(ArmedClass);
+            }
+
+            leaveCombat.Button.clicked += () =>
+            {
+                var gameState = new GetGameState().Query();
+                bool requiresConfirmation = gameState is GameState.FIGHTING or GameState.SELECTION;
+
+                if (requiresConfirmation && !leaveCombat.Button.ClassListContains(ArmedClass))
+                {
+                    dismissCombatGuard?.Invoke();
+                    ArmVisual(leaveCombat);
+                    dismissCombatGuard = () => RestoreVisual(leaveCombat);
+                }
+                else
+                {
+                    leaveCombat.OnConfirm();
+                }
+            };
         }
 
         private void RegisterIconTooltipMouseEvents()
@@ -271,9 +311,13 @@ namespace UI_Toolkit
             pauseMenuPanel.Q<Button>("button-rsm").clicked += OnRsmClicked;
             pauseMenuPanel.Q<Button>("button-rst").clicked += OnRstClicked;
             pauseMenuPanel.Q<Button>("button-gls").clicked += OnGlsClicked;
-            pauseMenuPanel.Q<Button>("button-dck").clicked += OnDckClicked;
-            pauseMenuPanel.Q<Button>("button-lvl").clicked += OnLvlClicked;
-            pauseMenuPanel.Q<Button>("button-mnu").clicked += OnMnuClicked;
+
+            var dckButton = pauseMenuPanel.Q<Button>("button-dck");
+            var lvlButton = pauseMenuPanel.Q<Button>("button-lvl");
+            var mnuButton = pauseMenuPanel.Q<Button>("button-mnu");
+            RegisterLeaveCombatElement(new LeaveCombatGuard(dckButton, dckButton.text, "leave combat?", OnDckClicked));
+            RegisterLeaveCombatElement(new LeaveCombatGuard(lvlButton, lvlButton.text, "leave combat?", OnLvlClicked));
+            RegisterLeaveCombatElement(new LeaveCombatGuard(mnuButton, mnuButton.text, "leave combat?", OnMnuClicked));
 
             dialogue.Q<Button>("button-cls").clicked += OnClsClicked;
             glossary.Q<Button>("button-cls").clicked += OnClsClicked;
@@ -369,9 +413,6 @@ namespace UI_Toolkit
             }
         }
     }
-
-    public record DoubleSpeedChangedEvent(bool enabled) : IEvent;
-    public record PauseStateChangedEvent(bool paused) : IEvent;
 }
 
 public static class VisualElementExtensions {

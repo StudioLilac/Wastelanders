@@ -106,8 +106,6 @@ namespace UI_Toolkit.UI_Elements
             if (!clicked) return;
             dragging = true;
             
-            HUDV2.Instance.FadeChildren();
-            
             HighlightManager.Instance.SetSelectedAction(actionClass);
             
             // code that moves the card
@@ -145,7 +143,6 @@ namespace UI_Toolkit.UI_Elements
                 return;
             }
             dragging = false;
-            HUDV2.Instance.UnfadeChildren();
             
             actionClass.ToggleSelected();
             TryClickEntity(eventData.position);
