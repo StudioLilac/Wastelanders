@@ -17,7 +17,7 @@ public abstract class PlayerClass : EntityClass
     
     private float MIN_ANIMATION_SPEED = 0.5f;
     private float MAX_ANIMATION_SPEED = 1.5f;
-    public int DeckSize => cardPrefabs.Count;
+    public int DeckSize => hand.Count + pool.Count + discard.Count;
     public List<GameObject> Hand => new(hand);
     public List<GameObject> Pool => new(pool);
 
