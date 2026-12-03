@@ -195,7 +195,7 @@ namespace UI_Toolkit
             RegisterTooltip(autoRollToggle,     () => "Toggle Auto Roll");
             RegisterTooltip(doubleSpeedToggle,  () => "Toggle Double Speed");
             RegisterTooltip(dialogueLogButton, () => "View Dialogue Log");
-            RegisterTooltip(skipDialogueButton, () => IsCombatScene() ? "Skip Dialogue" : "Fast Forward");
+            RegisterTooltip(skipDialogueButton, () => IsCombatScene() ? "Skip Dialogue" : "Fast Forward\n[Right Arrow]");
         }
 
         private void RegisterTooltip(VisualElement element, Func<string> tooltip)
