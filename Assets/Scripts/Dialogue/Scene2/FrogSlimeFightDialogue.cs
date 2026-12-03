@@ -140,6 +140,17 @@ public class FrogSlimeFightDialogue : DialogueClasses
 
 
         SetUpCombatStatus();
+
+        var oldStyle = mainBrain.m_DefaultBlend;
+        var jackieSprite = jackie.GetComponent<SpriteRenderer>();
+        var slimeSprite = firstTutorialSlime.GetComponent<SpriteRenderer>();
+        var jackieSpriteLayerName = jackieSprite.sortingLayerName;
+        var jackieSpriteSortingOrder = jackieSprite.sortingOrder;
+        jackieSprite.sortingLayerName = treeOverlay.sortingLayerName;
+        jackieSprite.sortingOrder = treeOverlay.sortingOrder - 1;
+        slimeSprite.sortingLayerName = treeOverlay.sortingLayerName;
+        slimeSprite.sortingOrder = treeOverlay.sortingOrder - 1;
+
         if (!GameStateManager.Instance.JumpToCombat && !jumpToCombat)
         {
             startingCamera.Priority = 2;
@@ -158,17 +169,7 @@ public class FrogSlimeFightDialogue : DialogueClasses
 
             //Jackie walks in the scene
             yield return StartCoroutine(CombatManager.Instance.FadeInLightScreen(1.5f));
-            var oldStyle = mainBrain.m_DefaultBlend;
-            var longBlend = new CinemachineBlendDefinition(oldStyle.m_Style, 2.0f);
-            mainBrain.m_DefaultBlend = longBlend;
-            var jackieSprite = jackie.GetComponent<SpriteRenderer>();
-            var slimeSprite = firstTutorialSlime.GetComponent<SpriteRenderer>();
-            var jackieSpriteLayerName = jackieSprite.sortingLayerName;
-            var jackieSpriteSortingOrder = jackieSprite.sortingOrder;
-            jackieSprite.sortingLayerName = treeOverlay.sortingLayerName;
-            jackieSprite.sortingOrder = treeOverlay.sortingOrder - 1;
-            slimeSprite.sortingLayerName = treeOverlay.sortingLayerName;
-            slimeSprite.sortingOrder = treeOverlay.sortingOrder - 1;
+            mainBrain.m_DefaultBlend = new CinemachineBlendDefinition(oldStyle.m_Style, 2.0f);
 
             yield return StartCoroutine(jackie.MoveToPosition(jackieDefaultTransform.position, 0f, 1.2f));
             yield return new WaitForSeconds(BRIEF_PAUSE);
@@ -179,117 +180,121 @@ public class FrogSlimeFightDialogue : DialogueClasses
                 yield return StartCoroutine(DialogueBoxV2.Instance.Play(jackieStrategyPlan));
                 yield return jackieWander;
             }
+        } else
+        {
+            StartCoroutine(CombatManager.Instance.FadeInLightScreen(0.2f));
+            StartCoroutine(jackie.MoveToPosition(jackieWander3.position, 0f, 0.8f));
+            yield return StartCoroutine(firstTutorialSlime.MoveToPosition(thirdSlimeCrawlPos.position, 0, 1f));
+            marshBG.gameObject.SetActive(false);
+            yield return StartCoroutine(UIFadeScreenManager.Instance.FadeInLightScreen(1.0f));
+        }
 
+        {
             jackieSprite.sortingLayerName = jackieSpriteLayerName;
             jackieSprite.sortingOrder = jackieSpriteSortingOrder;
             slimeSprite.sortingLayerName = jackieSpriteLayerName;
             slimeSprite.sortingOrder = jackieSpriteSortingOrder;
+        }
 
-            {
+        {
+            new BattleIntroEvent(Get<TutorialIntro>()).Invoke();
+            CombatManager.Instance.SetEnemiesHostile(new List<EnemyClass> { firstTutorialSlime });
+            firstTutorialSlime.InjectCard(pound);
+            firstTutorialSlime.SetReturnPosition(thirdSlimeCrawlPos.position);
+            jackie.SetReturnPosition(jackieFirstFightPosition.position);
+            StartCoroutine(jackie.ResetPosition());
+            yield return StartCoroutine(firstTutorialSlime.ResetPosition());
+            jackie.InCombat(); firstTutorialSlime.InCombat(); firstTutorialSlime.Targetable();
 
-                new BattleIntroEvent(Get<TutorialIntro>()).Invoke();
-                CombatManager.Instance.SetEnemiesHostile(new List<EnemyClass> { firstTutorialSlime });
-                firstTutorialSlime.InjectCard(pound);
-                firstTutorialSlime.SetReturnPosition(thirdSlimeCrawlPos.position);
-                jackie.SetReturnPosition(jackieFirstFightPosition.position);
-                StartCoroutine(jackie.ResetPosition());
-                yield return StartCoroutine(firstTutorialSlime.ResetPosition());
-                jackie.InCombat(); firstTutorialSlime.InCombat(); firstTutorialSlime.Targetable();
-
-                CombatManager.PlayersWinEvent += PlayersWin;
-                CombatManager.EnemiesWinEvent += EnemiesWin;
-                CombatManager.Instance.BeginCombat();
+            CombatManager.PlayersWinEvent += PlayersWin;
+            CombatManager.EnemiesWinEvent += EnemiesWin;
+            CombatManager.Instance.BeginCombat();
 
 
-                startingCamera.Priority = 0;
-                var combatCoroutine = StartCoroutine(BeginClashTutorial());
-                yield return new WaitUntil(() => CombatManager.Instance.GameState == GameState.GAME_WIN);
-                yield return new WaitForSeconds(2.0f);
-                CombatManager.Instance.GameState = GameState.AFTER_COMBAT;
-                StopCoroutine(combatCoroutine);
-                AudioManager.Instance.FadeOutCurrentBackgroundTrack(2f);
-            }
-
-            jackieSprite.sortingLayerName = treeOverlay.sortingLayerName;
-            jackieSprite.sortingOrder = treeOverlay.sortingOrder - 1;
+            startingCamera.Priority = 0;
+            var combatCoroutine = StartCoroutine(BeginClashTutorial());
+            yield return new WaitUntil(() => CombatManager.Instance.GameState == GameState.GAME_WIN);
             slimeSprite.sortingLayerName = treeOverlay.sortingLayerName;
             slimeSprite.sortingOrder = treeOverlay.sortingOrder - 1;
-            mainBrain.m_DefaultBlend = oldStyle;
-            {
-                float distanceFrom = Vector3.Distance(jackie.transform.position, thirdSlimeCrawlPos.position);
-                float moveTime = distanceFrom / 4.0f;
-                yield return StartCoroutine(jackie.MoveToPosition(thirdSlimeCrawlPos.position + new Vector3(0, 1.5f, 0), 0, moveTime));
-                jackie.FaceRight();
-                yield return new WaitForSeconds(0.5f);
-                yield return StartCoroutine(DialogueBoxV2.Instance.Play(afterFirstCombat));
-                yield return new WaitForSeconds(0.5f);
-            }
 
-            {
-                startingCamera.Priority = 0;
-                closeUpCamera.Priority = 2;
-                mainBrain.m_DefaultBlend =
-                    new CinemachineBlendDefinition(CinemachineBlendDefinition.Style.EaseInOut, 3.0f);
-                yield return StartCoroutine(
-                    jackie.MoveToPosition(treeHidingPositionJackie.position - new Vector3(1.0f, 0.0f, 0.0f), 0f, 2f));
-                jackie.animator.enabled = false; // Allows her to be in her peaking animation. 
-                yield return new WaitForSeconds(1f);
-            }
+            yield return new WaitForSeconds(2.0f);
+            CombatManager.Instance.GameState = GameState.AFTER_COMBAT;
+            StopCoroutine(combatCoroutine);
+            AudioManager.Instance.FadeOutCurrentBackgroundTrack(2f);
+        }
+
+        jackieSprite.sortingLayerName = treeOverlay.sortingLayerName;
+        jackieSprite.sortingOrder = treeOverlay.sortingOrder - 1;
+        mainBrain.m_DefaultBlend = oldStyle;
+        {
+            float distanceFrom = Vector3.Distance(jackie.transform.position, thirdSlimeCrawlPos.position);
+            float moveTime = distanceFrom / 4.0f;
+            yield return StartCoroutine(jackie.MoveToPosition(thirdSlimeCrawlPos.position + new Vector3(0, 1.5f, 0), 0, moveTime));
+            jackie.FaceRight();
+            yield return new WaitForSeconds(0.5f);
+            yield return StartCoroutine(DialogueBoxV2.Instance.Play(afterFirstCombat));
+            yield return new WaitForSeconds(0.5f);
+        }
+
+        {
+            startingCamera.Priority = 0;
+            closeUpCamera.Priority = 2;
+            mainBrain.m_DefaultBlend =
+                new CinemachineBlendDefinition(CinemachineBlendDefinition.Style.EaseInOut, 3.0f);
+            yield return StartCoroutine(
+                jackie.MoveToPosition(treeHidingPositionJackie.position - new Vector3(1.0f, 0.0f, 0.0f), 0f, 2f));
+            jackie.animator.enabled = false; // Allows her to be in her peaking animation. 
+            yield return new WaitForSeconds(1f);
+        }
 
 
-            //Jackie Hides behind tree
-            {
-                jackie.gameObject.transform.position = treeHidingPositionJackie.position;
-                jackie.gameObject.transform.rotation = treeHidingPositionJackie.rotation;
-                yield return new WaitForSeconds(BRIEF_PAUSE);
-                baseCamera.transform.position = secondFightBaseCameraPosition.position;
+        //Jackie Hides behind tree
+        {
+            jackie.gameObject.transform.position = treeHidingPositionJackie.position;
+            jackie.gameObject.transform.rotation = treeHidingPositionJackie.rotation;
+            yield return new WaitForSeconds(BRIEF_PAUSE);
+            baseCamera.transform.position = secondFightBaseCameraPosition.position;
 
 
-                yield return StartCoroutine(DialogueBoxV2.Instance.Play(andNowWeWait.Into()));
+            yield return StartCoroutine(DialogueBoxV2.Instance.Play(andNowWeWait.Into()));
 
-                // Frog walks in
-                StartCoroutine(frog.MoveToPosition(frogInitialWalkIn.position, 0f, 2f));
-                yield return new WaitForSeconds(1.8f);
-                yield return StartCoroutine(MoveObjectInRotationDirection(jackie.gameObject, 0.25f, 0.3f));
-                yield return new WaitForSeconds(BRIEF_PAUSE);
-                yield return StartCoroutine(DialogueBoxV2.Instance.Play(jackiePreMissedShot.Into()));
+            // Frog walks in
+            StartCoroutine(frog.MoveToPosition(frogInitialWalkIn.position, 0f, 2f));
+            yield return new WaitForSeconds(1.8f);
+            yield return StartCoroutine(MoveObjectInRotationDirection(jackie.gameObject, 0.25f, 0.3f));
+            yield return new WaitForSeconds(BRIEF_PAUSE);
+            yield return StartCoroutine(DialogueBoxV2.Instance.Play(jackiePreMissedShot.Into()));
 
-                //Jackie Misses and frog runs away with jackie chasing it
+            //Jackie Misses and frog runs away with jackie chasing it
 
-                yield return new WaitForSeconds(1f);
-                jackie.gameObject.transform.rotation = new Quaternion(0, 0, 0, 0);
-                jackie.gameObject.transform.position = treeHidingPositionJackie.position + new Vector3(1f, 0, 0);
-                jackie.animator.enabled = true;
-                jackie.AttackAnimation(PistolCards.PISTOL_ANIMATION_NAME);
-                AudioManager.Instance?.PlaySFX(SoundID.CB_gun_hit);
+            yield return new WaitForSeconds(1f);
+            jackie.gameObject.transform.rotation = new Quaternion(0, 0, 0, 0);
+            jackie.gameObject.transform.position = treeHidingPositionJackie.position + new Vector3(1f, 0, 0);
+            jackie.animator.enabled = true;
+            jackie.AttackAnimation(PistolCards.PISTOL_ANIMATION_NAME);
+            AudioManager.Instance?.PlaySFX(SoundID.CB_gun_hit);
 
-                yield return StartCoroutine(MakeFrogJump(frog, 1f));
-                yield return StartCoroutine(frog.MoveToPosition(frogConfrontPosition.position, 0f, 1.2f,
-                    outOfScreen.position));
-                yield return StartCoroutine(DialogueBoxV2.Instance.Play(jackiePostMissedShot.Into()));
+            yield return StartCoroutine(MakeFrogJump(frog, 1f));
+            yield return StartCoroutine(frog.MoveToPosition(frogConfrontPosition.position, 0f, 1.2f,
+                outOfScreen.position));
+            yield return StartCoroutine(DialogueBoxV2.Instance.Play(jackiePostMissedShot.Into()));
 
-                closeUpCamera.Priority = 0;
-                StartCoroutine(jackie.MoveToPosition(frogConfrontPosition.position, 2f, 2f));
-                yield return new WaitForSeconds(0.5f);
-                StartCoroutine(frog2.MoveToPosition(frog2WalkIn.position, 0f, 2f));
-                yield return StartCoroutine(slimeStack.MoveToPosition(slimeWalkIn.position, 0, 2f));
+            closeUpCamera.Priority = 0;
+            StartCoroutine(jackie.MoveToPosition(frogConfrontPosition.position, 2f, 2f));
+            yield return new WaitForSeconds(0.5f);
+            StartCoroutine(frog2.MoveToPosition(frog2WalkIn.position, 0f, 2f));
+            yield return StartCoroutine(slimeStack.MoveToPosition(slimeWalkIn.position, 0, 2f));
 
-                frog.FaceLeft();
+            frog.FaceLeft();
 
-                yield return new WaitForSeconds(MEDIUM_PAUSE);
-            }
-
+            yield return new WaitForSeconds(MEDIUM_PAUSE);
+        }
+        {
             jackieSprite.sortingLayerName = jackieSpriteLayerName;
             jackieSprite.sortingOrder = jackieSpriteSortingOrder;
             mainBrain.m_DefaultBlend = oldStyle;
             yield return StartCoroutine(DialogueBoxV2.Instance.Play(jackiePreCombat.Into()));
-        }
-        else
-        {
-            yield return new WaitForSeconds(1f);
-            marshBG.gameObject.SetActive(false);
-            yield return StartCoroutine(UIFadeScreenManager.Instance.FadeInLightScreen(1.0f));
-            Destroy(firstTutorialSlime.gameObject);
+
         }
         
         closeTrees.ForEach(tree => StartCoroutine(tree.FadeInLightScreen(0.8f)));
