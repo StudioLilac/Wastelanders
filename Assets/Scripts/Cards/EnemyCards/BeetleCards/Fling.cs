@@ -32,7 +32,7 @@ public class Fling : BeetleAttacks, IPlayableBeetleCard
     {
         IPlayableEnemyCard.ApplyForeignAttackAnimation(Origin, flingClip, FLING_ANIMATION_NAME);
         Origin.AttackAnimation(FLING_ANIMATION_NAME);
-        StartCoroutine(HandleProjectile());
+        StartDelayedHit(HandleProjectile());
     }
 
     private IEnumerator HandleProjectile()

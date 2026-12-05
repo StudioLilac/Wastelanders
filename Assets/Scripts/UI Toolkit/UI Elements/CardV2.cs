@@ -1,4 +1,6 @@
 using DialogueScripts;
+using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 using UnityEngine.UIElements;
 
@@ -255,9 +257,9 @@ namespace UI_Toolkit.UI_Elements
             AddToClassList($"card-state-{state switch { ActionClass.CardState.CANT_PLAY => "1", ActionClass.CardState.CLICKED_STATE => "2", _ => "0" }}");
         }
 
-        private static void ApplyStatStyle(Label label,int buffValue)
+        private static void ApplyStatStyle(Label label, List<BuffAmount> buffs)
         {
-            var (targetColor, fontStyle, blur) = buffValue switch
+            var (targetColor, fontStyle, blur) = buffs.Sum(b => b.Amount) switch
             {
                 > 0 => (Color.green, FontStyle.Bold, 2f),
                 < 0 => (Color.red, FontStyle.Bold, 2f),

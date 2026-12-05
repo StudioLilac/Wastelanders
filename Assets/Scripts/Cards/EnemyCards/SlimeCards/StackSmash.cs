@@ -36,7 +36,7 @@ public class StackSmash : SlimeAttacks, IPlayableSlimeCard
     {
         onHitWasCalled = true;
         InsertDuplicate();
-        StartCoroutine(AttackAnimation(base.OnHit));
+        StartDelayedHit(AttackAnimation(base.OnHit));
     }
 
     private void InsertDuplicate()

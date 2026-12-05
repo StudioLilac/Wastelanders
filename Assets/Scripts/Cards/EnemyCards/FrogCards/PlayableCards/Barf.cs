@@ -20,9 +20,9 @@ public class Barf : FrogAttacks, IPlayablePrincessFrogCard
         frogAttackAnimationName = PRINCESS_FROG_ATTACK_NAME;
     }
 
-    public override void OnHit()
+    protected override void OnProjectileHit()
     {
-        base.OnHit();
+        base.OnProjectileHit();
         if (Target.IsDead)
         {
             Origin.AddStacks(Resonate.buffName, 2);

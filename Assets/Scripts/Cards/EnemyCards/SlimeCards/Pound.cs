@@ -26,7 +26,7 @@ public class Pound : SlimeAttacks, IPlayableSlimeCard
     public override void OnHit()
     {
         onHitWasCalled = true;
-        StartCoroutine(AttackAnimation(base.OnHit));
+        StartDelayedHit(AttackAnimation(base.OnHit));
     }
 
 

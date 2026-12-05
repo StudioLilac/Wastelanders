@@ -36,7 +36,7 @@ public class Fragment : ActionClass, IPlayableQueenCard
         {
             Origin.AttackAnimation(FRAGMENT_ANIMATION_NAME);
         }
-        StartCoroutine(HandleProjectile());
+        StartDelayedHit(HandleProjectile());
         if (Target.Team == Origin.Team.OppositeTeam()) {
             Origin.AddStacks(Resonate.buffName, 1);
         }

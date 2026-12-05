@@ -30,7 +30,7 @@ public abstract class FrogAttacks : ActionClass
         }
         if (projectileBehaviour != null)
         {
-            StartCoroutine(HandleProjectile());
+            StartDelayedHit(HandleProjectile());
         } else
         {
             AudioManager.Instance.PlaySFX(SoundID.CB_frog_hit); // temp sound effect.

@@ -30,9 +30,9 @@ public class Dissonance: StatusEffect
     }
 
     public override bool ShouldRenderBuffIcon() => Stacks >= 0;
-    public override void ApplyStacks(ActionClass.RolledStats dup)
+    public override void ApplyStacks(RolledStats dup)
     {
-        dup.CeilingBuffs -= this.buffStacks;
+        dup.CeilingBuffs.Add(new BuffAmount { Amount = -buffStacks, Source = this });
     }
 
     public override Sprite GetIcon()
