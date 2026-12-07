@@ -267,8 +267,7 @@ namespace Dialogue.Epilogue
 
             yield return DialogueBoxV2.Instance.Play(inBattleHint);
             yield return new WaitUntil(() => new GetGameState().Query() == GameState.GAME_WIN);
-            
-            CombatManager.Instance.GameState = GameState.OUT_OF_COMBAT;
+            new SetGameState(GameState.AFTER_COMBAT).Invoke();
             GameStateManager.Instance.UpdateLevelProgress(StageInformation.Get<StageInformation.Season2>());
         }
 
