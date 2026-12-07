@@ -101,6 +101,7 @@ public abstract class SceneData : Enum<SceneData>
 
         public override MonoBehaviour[] ScenePrefabs(SceneInitializerPrefabs prefabs) => new MonoBehaviour[]
             { prefabs.pauseMenuV2, prefabs.dialogueManager,  prefabs.dialogueBoxV2 };
+        public override UIContext UIContextOnEntry => new UIContext.Custom(UIContextCustomFlags.DialogueLog);
     }
 
     public class Credits : SceneData
