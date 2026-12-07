@@ -14,7 +14,7 @@ public class CalmTheMind : StaffCards
         Speed = 5;
         
         myName = "Calm The Mind";
-        description = "Block, then gain 1 Flow before each Action this turn. If not staggered, regain the Flow consumed by this Action.";
+        description = "Block, then gain 1 Flow before each Action this turn. If not staggered, regain the Flow spent by this Action.";
         
         base.Initialize();
         CardType = CardType.Defense;
