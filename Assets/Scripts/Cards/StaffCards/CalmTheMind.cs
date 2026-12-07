@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
 using System.Xml.Linq;
 using UtilClass;
 
@@ -13,7 +14,7 @@ public class CalmTheMind : StaffCards
         Speed = 5;
         
         myName = "Calm The Mind";
-        description = "Block, then gain 1 Flow before each attack this turn.";
+        description = "Block, then gain 1 Flow before each Action this turn. If not staggered, regain the Flow consumed by this Action.";
         
         base.Initialize();
         CardType = CardType.Defense;
@@ -24,6 +25,7 @@ public class CalmTheMind : StaffCards
     {
         base.CardIsUnstaggered();
         ActivateEffect();
+        rolledCardStats.OneTimeBuffs.Where(b => b.Source is Flow).ForEach(b => b.SideEffect = null);
     }
 
     public override void OnCardStagger()

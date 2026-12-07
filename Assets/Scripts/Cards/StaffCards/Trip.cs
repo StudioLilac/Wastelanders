@@ -15,7 +15,7 @@ public class Trip : StaffCards
 
         Speed = 4;
         myName = "Sweep";
-        description = "This attack refunds Flow even if it does not kill its target.";
+        description = "Retain all Flow after this attack, even if it does not kill its target.";
         CardType = CardType.MeleeAttack;
         base.Initialize();
     }
