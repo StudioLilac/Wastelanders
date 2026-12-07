@@ -458,6 +458,7 @@ public class BeetleFight : DialogueClasses
                     StartCoroutine(materialTintFadeHandler.FadeToAlpha(0f, 1f));
                     screenCutoutScrim.ClearTarget();
                     finishedRedirectTutorial = true;
+                    VerticalLayoutChange.MoveBoxV2ToBottom();
                 }
             }
 
@@ -504,6 +505,7 @@ public class BeetleFight : DialogueClasses
         {
             GameStateManager.Instance.UpdateLevelProgress(StageInformation.Get<StageInformation.QueenBeetle>());
             waveIndicator.Hide();
+            new SetGameState(GameState.AFTER_COMBAT).Invoke();
             yield return new WaitForSeconds(2);
             if (ives.IsDead)
             {
@@ -534,15 +536,17 @@ public class BeetleFight : DialogueClasses
             if (!wave3Crystal.IsDead)
             {
                 jackie.AttackAnimation(StaffCards.STAFF_ANIMATION_NAME);
+                jackie.combatInfo.EnableBuffList();
                 wave3Crystal.TakeDamage(jackie, 5);
+                SoundID.CB_staff_hit.Play();
                 yield return new WaitForSeconds(MEDIUM_PAUSE);
             }
 
             yield return StartCoroutine(DialogueBoxV2.Instance.Play(ivesAnalyzeAfterExam.Into()));
 
-            CombatManager.Instance.GameState = GameState.AFTER_COMBAT;
             jackie.FaceLeft();
             ives.FaceRight();
+            jackie.combatInfo.DisableBuffList();
 
             AudioManager.Instance.FadeOutCurrentBackgroundTrack(2f);
             yield return StartCoroutine(CombatManager.Instance.FadeInDarkScreen(1.5f));

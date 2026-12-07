@@ -214,11 +214,11 @@ public class FrogSlimeFightDialogue : DialogueClasses
             startingCamera.Priority = 0;
             var combatCoroutine = StartCoroutine(BeginClashTutorial());
             yield return new WaitUntil(() => CombatManager.Instance.GameState == GameState.GAME_WIN);
+            new SetGameState(GameState.AFTER_COMBAT).Invoke();
             slimeSprite.sortingLayerName = treeOverlay.sortingLayerName;
             slimeSprite.sortingOrder = treeOverlay.sortingOrder - 1;
-
             yield return new WaitForSeconds(2.0f);
-            CombatManager.Instance.GameState = GameState.AFTER_COMBAT;
+
             StopCoroutine(combatCoroutine);
             AudioManager.Instance.FadeOutCurrentBackgroundTrack(2f);
         }
@@ -334,7 +334,7 @@ public class FrogSlimeFightDialogue : DialogueClasses
             jackie.AddStacks(Resonate.buffName, 900);
         }
         yield return new WaitUntil(() => new GetGameState().Query() == GameState.GAME_WIN);
-        CombatManager.Instance.GameState = GameState.OUT_OF_COMBAT;
+        new SetGameState(GameState.AFTER_COMBAT).Invoke();
         ReviveJackie();
         GameStateManager.Instance.UpdateLevelProgress(StageInformation.Get<StageInformation.Beetle>());
         yield return new WaitForSeconds(MEDIUM_PAUSE);
