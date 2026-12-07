@@ -480,6 +480,7 @@ public abstract class EntityClass : SelectClass
 
     public void ApplySingleUseEffects(RolledStats duplicateCard)
     {
+        duplicateCard.OneTimeBuffs.Clear();
         foreach (string buff in statusEffects.Keys)
         {
             statusEffects[buff].ApplySingleUseEffects(duplicateCard);

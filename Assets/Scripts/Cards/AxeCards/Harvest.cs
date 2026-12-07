@@ -16,7 +16,7 @@ public class Harvest : AxeCards
         myName = "Harvest";
         description = "On kill, gain health equal to damage inflicted.";
         evolutionCriteria = "Heal 10.";
-        evolutionDescription = "Wound isn't consumed on-hit.";
+        evolutionDescription = "On hit, gain health equal to damage inflicted.";
         MaxEvolutionProgress = 10;
 
         base.Initialize();

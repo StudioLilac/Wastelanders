@@ -6,7 +6,6 @@ using Systems.Persistence;
 using UI_Toolkit;
 using UnityEngine;
 using UtilClass;
-
 public record CardClicked(ActionClass Card) : IEvent;
 public record CardUsed<T>() : IEvent where T : ActionClass;
 public abstract class ActionClass : SelectClass
@@ -163,7 +162,7 @@ public abstract class ActionClass : SelectClass
     protected void StartDelayedHit(IEnumerator hit) => pendingHits.Add(StartCoroutine(hit));
     public IEnumerator AwaitPendingHits()
     {
-        foreach (var hit in pendingHits) yield return hit;
+        for (int i = 0; i < pendingHits.Count; i++) yield return pendingHits[i];
         pendingHits.Clear();
     }
 

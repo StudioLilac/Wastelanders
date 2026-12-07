@@ -23,12 +23,10 @@ public abstract class StatusEffect
         this.buffStacks += stacks;
     }
 
-    // lowers buffStacks by amount specified clamped at 0 and returns the amount of stacks lost
-    public int LoseStacks(int amount)
+    // lowers buffStacks by amount specified clamped at 0.
+    public void LoseStacks(int amount)
     {
-        int oldStacks = this.buffStacks;
         this.buffStacks = Mathf.Clamp(this.buffStacks - amount, 0, this.buffStacks);
-        return oldStacks - this.buffStacks;
     }
 
     public StatusEffectModifyValueDelegate OnEntityHitHandler { get; set; } = delegate(ref int damage){ };

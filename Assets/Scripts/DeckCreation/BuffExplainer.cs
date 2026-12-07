@@ -39,7 +39,7 @@ public class BuffExplainer : MonoBehaviour
         [field: SerializeField] public string ExplanationTitle { get; private set; } = "";
         [field: SerializeField] public string ExplanationText { get; private set; } = "";
 
-        public static readonly WeaponExplanation STAFF_EXPLANATION = new(weaponType: WeaponType.STAFF, explanationTitle: Flow.buffName.ToUpper(), explanationText: "The lower and upper bound of an Action's Power increases by 1 per stack. Consume all Flow after an attack, unless the Action kills its target.");
+        public static readonly WeaponExplanation STAFF_EXPLANATION = new(weaponType: WeaponType.STAFF, explanationTitle: Flow.buffName.ToUpper(), explanationText: "The lower and upper bound of an Action's Power increases by 1 per stack. Consume the Flow used after an Action, unless it kills its target.");
         public static readonly WeaponExplanation PISTOL_EXPLANATION = new(weaponType: WeaponType.PISTOL, explanationTitle: Accuracy.buffName.ToUpper(), explanationText: "The lower bound of an Action's Power increases by 1 per stack. On taking damage, stacks are halved (rounded down).");
         public static readonly WeaponExplanation AXE_EXPLANATION = new(weaponType: WeaponType.AXE, explanationTitle: Wound.buffName.ToUpper(), explanationText: "Damage taken by an Action increases by 1 per stack. Stacks are halved after each round (rounded down).");
         public static readonly WeaponExplanation FIST_EXPLANATION = new(weaponType: WeaponType.FIST, explanationTitle: "FIST", explanationText: "Makes several small but impactful attacks.");

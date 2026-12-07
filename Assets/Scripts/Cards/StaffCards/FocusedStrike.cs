@@ -17,7 +17,7 @@ public class FocusedStrike : StaffCards
         Speed = 3;
         CostToAddToDeck = IsEvolved ? 4 : 2;
         evolutionCriteria = "Strike for a power of 8+ with this card three times.";
-        evolutionDescription = "Double your flow then make this attack, this card does not consume flow";
+        evolutionDescription = "Double your flow then make this attack.";
         MaxEvolutionProgress = 3;
        
         base.Initialize();
