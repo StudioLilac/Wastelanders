@@ -32,6 +32,7 @@ namespace UI_Toolkit
         private State previousState;
 #nullable enable
         private Action? dismissCombatGuard = null;
+        private VisualElement? hoveredElement;
 
         // Retained legacy cruft for compat.
         public static bool IsPaused;
@@ -83,6 +84,11 @@ namespace UI_Toolkit
 
         public void Update()
         {
+            // On Mouse Leave is not a reliable source of truth across scene changes
+            // Handle the source of truth ourselves instead of relying on UI toolkit event system.
+            if (hoveredElement != null && !IsCursorOver(hoveredElement))
+                ClearHover();
+
             if (Input.GetKeyDown(KeyCode.Escape) || Input.GetKeyDown(KeyCode.Tab))
             {
                 if (state != State.Unpaused) DoStart();
@@ -146,14 +152,25 @@ namespace UI_Toolkit
         
         private void RegisterBlockingElement(VisualElement element)
         {
-            element.RegisterCallback<MouseEnterEvent>(_ => { if (IsCursorOver(element)) IsOverBlockingElement = true; });
-            element.RegisterCallback<MouseLeaveEvent>(_ => IsOverBlockingElement = false);
-    
+            element.RegisterCallback<MouseEnterEvent>(_ =>
+            {
+                if (!IsCursorOver(element)) return;
+                hoveredElement = element;
+                IsOverBlockingElement = true;
+            });
+            element.RegisterCallback<MouseLeaveEvent>(_ => ClearHover());
             element.RegisterCallback<MouseDownEvent>(evt => 
             {
                 evt.StopPropagation();
                 evt.StopImmediatePropagation();
             });
+        }
+
+        private void ClearHover()
+        {
+            hoveredElement = null;
+            IsOverBlockingElement = false;
+            HideTooltip();
         }
 
         private record LeaveCombatGuard(Button Button, string DefaultText, string ConfirmText, Action OnConfirm);
