@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using Context;
 using Managers;
 using Systems.Persistence;
-using UnityEditor;
 using UnityEngine;
 using UnityEngine.UIElements;
 
@@ -41,7 +40,8 @@ namespace UI_Toolkit
         // is the cursor over an element that should "block/consume" click events?
         // needed for compatability between PauseMenuV2 and Unity native UI elements.
         public static bool IsOverBlockingElement { get; private set; }
-        public static bool IsHoldingFastForward { get; private set; }
+        private static bool fastForwardOn;
+        public static bool IsHoldingFastForward => fastForwardOn && Input.GetMouseButton(0);
 
         public void Awake()
         {
@@ -82,12 +82,21 @@ namespace UI_Toolkit
             SetState(State.Unpaused);
         }
 
-        public void Update()
+        private void OnDestroy()
+        {
+            fastForwardOn = false;
+            IsOverBlockingElement = false;
+        }
+
+        private void Update()
         {
             // On Mouse Leave is not a reliable source of truth across scene changes
             // Handle the source of truth ourselves instead of relying on UI toolkit event system.
             if (hoveredElement != null && !IsCursorOver(hoveredElement))
                 ClearHover();
+
+            if (!Input.GetMouseButton(0))
+                fastForwardOn = false;
 
             if (Input.GetKeyDown(KeyCode.Escape) || Input.GetKeyDown(KeyCode.Tab))
             {
@@ -146,7 +155,7 @@ namespace UI_Toolkit
             if (!visible)
             {
                 IsOverBlockingElement = false;
-                if (element == skipDialogueButton) IsHoldingFastForward = false;
+                if (element == skipDialogueButton) fastForwardOn = false;
             }
         }
         
@@ -371,11 +380,11 @@ namespace UI_Toolkit
 
             skipDialogueButton.clicked += SkipDialogue;
             skipDialogueButton.RegisterCallback<PointerDownEvent>(evt => {
-                if (!IsCombatScene()) IsHoldingFastForward = true;
+                if (!IsCombatScene()) fastForwardOn = true;
             }, TrickleDown.TrickleDown);
-            skipDialogueButton.RegisterCallback<PointerUpEvent>(evt => IsHoldingFastForward = false, TrickleDown.TrickleDown);
-            skipDialogueButton.RegisterCallback<PointerLeaveEvent>(evt => IsHoldingFastForward = false, TrickleDown.TrickleDown);
-            skipDialogueButton.RegisterCallback<PointerCancelEvent>(evt => IsHoldingFastForward = false, TrickleDown.TrickleDown);
+            skipDialogueButton.RegisterCallback<PointerUpEvent>(evt => fastForwardOn = false, TrickleDown.TrickleDown);
+            skipDialogueButton.RegisterCallback<PointerLeaveEvent>(evt => fastForwardOn = false, TrickleDown.TrickleDown);
+            skipDialogueButton.RegisterCallback<PointerCancelEvent>(evt => fastForwardOn = false, TrickleDown.TrickleDown);
         }
 
 
