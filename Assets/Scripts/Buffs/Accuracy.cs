@@ -10,9 +10,9 @@ public class Accuracy : StatusEffect
         OnEntityHitHandler = OnEntityHit;
     }
     
-    public override void ApplyStacks(ActionClass.RolledStats dup)
+    public override void ApplyStacks(RolledStats dup)
     {
-        dup.FloorBuffs += buffStacks;
+        dup.FloorBuffs.Add(new BuffAmount { Amount = buffStacks, Source = this });
     }
 
     public override Sprite GetIcon()

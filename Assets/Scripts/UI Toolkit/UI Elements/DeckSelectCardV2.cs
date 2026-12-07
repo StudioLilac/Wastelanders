@@ -54,6 +54,6 @@ namespace UI_Toolkit.UI_Elements
             AddToClassList($"card-state-{(isSelectedForDeck ? "1" : "0")}");
         }
 
-        private static string FormatStats(ActionClass.RolledStats stats) => $"{stats.RollFloor} - {stats.RollCeiling}";
+        private static string FormatStats(RolledStats stats) => $"{stats.RollFloor} - {stats.RollCeiling}";
     }
 }

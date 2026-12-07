@@ -1,8 +1,6 @@
-using System.Collections;
-using System.Collections.Generic;
+using System.Linq;
 using TMPro;
 using UnityEngine;
-using static ActionClass;
 
 public class CardUI : MonoBehaviour
 {
@@ -34,7 +32,7 @@ public class CardUI : MonoBehaviour
     public void RenderCard(ActionClass actionClass)
     {
         textCanvas.overrideSorting = true; //Added so it overrides the layer of its parent canvas
-        ActionClass.RolledStats duplicateCard = actionClass.GetRolledStats();
+        RolledStats duplicateCard = actionClass.GetRolledStats();
         NameText.text = actionClass.GetName();
         lowerBoundText.text = duplicateCard.RollFloor.ToString();
         upperBoundText.text = duplicateCard.RollCeiling.ToString();
@@ -66,14 +64,14 @@ public class CardUI : MonoBehaviour
             cardCost.gameObject.SetActive(false);
         }
         // Now update colors
-        lowerBoundText.color = duplicateCard.FloorBuffs switch
+        lowerBoundText.color = duplicateCard.FloorBuffs.Sum(b => b.Amount) switch
         {
             > 0 => Color.green,
             < 0 => Color.red,
             _ => Color.black
         };
 
-        upperBoundText.color = duplicateCard.CeilingBuffs switch
+        upperBoundText.color = duplicateCard.CeilingBuffs.Sum(b => b.Amount) switch
         {
             > 0 => Color.green,
             < 0 => Color.red,

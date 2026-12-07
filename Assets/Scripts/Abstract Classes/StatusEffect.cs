@@ -23,7 +23,7 @@ public abstract class StatusEffect
         this.buffStacks += stacks;
     }
 
-    // lowers buffStacks by amount specified
+    // lowers buffStacks by amount specified clamped at 0.
     public void LoseStacks(int amount)
     {
         this.buffStacks = Mathf.Clamp(this.buffStacks - amount, 0, this.buffStacks);
@@ -35,17 +35,18 @@ public abstract class StatusEffect
     public virtual void NewRound() { }
 
     // adds buffStacks to the struct card limits
-    public virtual void ApplyStacks(ActionClass.RolledStats dup)
+    public virtual void ApplyStacks(RolledStats dup)
     {
 
     }
 
     // adds buffStacks to the struct card limits
-    public virtual void ApplySingleUseEffects(ActionClass.RolledStats dup)
+    public virtual void ApplySingleUseEffects(RolledStats dup)
     {
 
     }
 
+    public virtual void OnAttackEnd(EntityClass? target, RolledStats dup) { }
 
     // clears buffStacks
     public void ClearBuff() { buffStacks = 0; }

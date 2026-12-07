@@ -14,23 +14,23 @@ public class Harvest : AxeCards
         Speed = 1;
 
         myName = "Harvest";
-        description = "On hit, consume all wound stacks and heal that much.";
+        description = "On kill, gain health equal to damage inflicted.";
         evolutionCriteria = "Heal 10.";
-        evolutionDescription = "Wound isn't consumed on-hit.";
+        evolutionDescription = "On hit, gain health equal to damage inflicted.";
         MaxEvolutionProgress = 10;
 
         base.Initialize();
         CardType = CardType.MeleeAttack;
     }
-    
-    protected override GlossaryNode[] GetChildrenGlossaryNodes() => new[] { StatusEffects.Wound, Keywords.OnHit };
 
     public override void OnHit()
     {
+        int targetHealth = Target.Health;
         base.OnHit();
-        int healAmount = Target.GetBuffStacks(Wound.buffName);
-        Origin.Heal(healAmount);
-        Target.ReduceStacks(Wound.buffName, healAmount);
-        CurrentEvolutionProgress += healAmount;
+        if (Target.IsDead)
+        {
+            Origin.Heal(targetHealth);
+            CurrentEvolutionProgress += targetHealth;
+        }
     }
 }

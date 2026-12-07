@@ -1,12 +1,12 @@
 using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
 using System.Xml.Linq;
 using UnityEngine;
 using UtilClass;
 
 public class Trip : StaffCards
 {
-    int stacksConsumed = 0;
     // Start is called before the first frame update
     public override void Initialize()
     {
@@ -15,36 +15,15 @@ public class Trip : StaffCards
 
         Speed = 4;
         myName = "Sweep";
-        description = "Attack, then gain Flow equal to Flow consumed.";
+        description = "Retain all Flow after this attack, even if it does not kill its target.";
         CardType = CardType.MeleeAttack;
         base.Initialize();
     }
     
     protected override GlossaryNode[] GetChildrenGlossaryNodes() => new[] { StatusEffects.Flow };
 
-    public override void ApplyEffect()
+    protected override void ModifyAppliedBuffs()
     {
-        stacksConsumed = Origin.GetBuffStacks(Flow.buffName);
-        base.ApplyEffect();
-    }
-
-    public override void OnCardStagger()
-    {
-        base.OnCardStagger();
-        if (stacksConsumed > 0)
-        {
-            Origin.AddStacks(Flow.buffName, stacksConsumed);
-            stacksConsumed = 0;
-        }
-    }
-
-    public override void CardIsUnstaggered()
-    {
-        base.CardIsUnstaggered();
-        if (stacksConsumed > 0)
-        {
-            Origin.AddStacks(Flow.buffName, stacksConsumed);
-            stacksConsumed = 0;
-        }
+        rolledCardStats.OneTimeBuffs.Where(b => b.Source is Flow).ForEach(b => b.SideEffect = null);
     }
 }

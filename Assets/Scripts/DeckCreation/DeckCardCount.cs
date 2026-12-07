@@ -54,6 +54,13 @@ public class DeckCardCount : MonoBehaviour, IPointerEnterHandler, IPointerExitHa
         var playerData = new GetCurrentEditingPlayer().Query();
         if (playerData != null)
         {
+            if (playerData.selectedWeapons.Count == 0)
+            {
+                warningText.text = "No weapons selected!";
+                warningText.color = Color.red;
+                return;
+            }
+
             foreach (var weapon in playerData.selectedWeapons)
             {
                 var weaponDeck = playerData.GetPlayerWeaponDeck(weapon);

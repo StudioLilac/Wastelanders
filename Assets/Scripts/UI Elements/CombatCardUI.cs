@@ -1,3 +1,4 @@
+using System.Linq;
 using TMPro;
 using UnityEngine;
 using UnityEngine.U2D;
@@ -65,13 +66,14 @@ public class CombatCardUI : DisplayableClass
         FlipTransform(buffFlipPreserver.transform, false);*/
     }
 
-    public void SetBuffIcon(ActionClass.RolledStats cardDup)
+    public void SetBuffIcon(RolledStats cardDup)
     {
-        (StatusEffect? buff, int lowerBound, int upperBound) = cardDup.OneTimeBuffs;
-        if (lowerBound > 0 || upperBound > 0)
+        // Assumes only one one-time buff for now.
+        OneTimeBuff? otb = cardDup.OneTimeBuffs.FirstOrDefault();
+        if (otb != null && (otb.FloorBuff > 0 || otb.CeilingBuff > 0))
         {
-            buffIncreaseText.text = "+" + lowerBound + "-" + upperBound;
-            oneTimeUseBuff.sprite = buff?.GetIcon();
+            buffIncreaseText.text = "+" + otb.FloorBuff + "-" + otb.CeilingBuff;
+            oneTimeUseBuff.sprite = otb.Source?.GetIcon();
         } else
         {
             buffIncreaseText.text = "";
@@ -97,8 +99,9 @@ public class CombatCardUI : DisplayableClass
 
     void UpdateRangeText(ActionClass actionClass)
     {
-        (_, int buffLowerBound, int buffUpperBound) = actionClass.GetRolledStats().OneTimeBuffs;
-        rangeText.text = (actionClass.GetRolledStats().RollFloor - buffLowerBound) + "-" + (actionClass.GetRolledStats().RollCeiling - buffUpperBound);
+        RolledStats stats = actionClass.GetRolledStats();
+        var otb = stats.OneTimeBuffs.FirstOrDefault() ?? OneTimeBuff.Empty;
+        rangeText.text = (stats.RollFloor - otb.FloorBuff) + "-" + (stats.RollCeiling - otb.CeilingBuff);
         if (actionClass.Origin is EnemyClass)
         {
             rangeText.color = Color.red;
@@ -108,7 +111,7 @@ public class CombatCardUI : DisplayableClass
             rangeText.color = Color.green;
         }
 
-        SetBuffIcon(actionClass.GetRolledStats());
+        SetBuffIcon(stats);
     }
 
     public void Emphasize()

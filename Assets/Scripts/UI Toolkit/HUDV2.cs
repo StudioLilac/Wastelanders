@@ -37,8 +37,7 @@ namespace UI_Toolkit
             handElem = rootElem.Q<VisualElement>("layout-hand-container");
             this.Answer<GetHandElement, VisualElement?>(_ => handElem);
             infoElem = rootElem.Q<VisualElement>("layout-info-container");
-            childrenElem = rootElem.Q<ScrollView>("children-container")
-                           ?? throw new Exception("children-container element not found");
+            childrenElem = rootElem.Q<ScrollView>("children-container");
             if (glossaryNodeTemplate == null)
                 throw new Exception($"{nameof(glossaryNodeTemplate)} unset");
             rootDocument.panelSettings.sortingOrder = UISortOrder.Hudv2.GetOrder();
@@ -122,6 +121,7 @@ namespace UI_Toolkit
             card.WithAttrsFromActionClass(ac);
 
             var desc = infoElem.Q<Label>("txt-blurb");
+            var keywordHint = infoElem.Q<Label>("keyword-hint");
             desc.text = ac.GenerateCardDescription();
             desc.ClearClassList();
             desc.AddToClassList(ac.IsPlayedByPlayer() ? "blurb-player" : "blurb-enemy");
@@ -175,9 +175,10 @@ namespace UI_Toolkit
                 if (childrenFaded) entry.style.opacity = FADED_OPACITY;
             }
 
-            childrenElem.style.display = children.Count > 1 
-                ? DisplayStyle.Flex 
-                : DisplayStyle.None;
+            bool hasChildren = children.Count > 1;
+            var style = hasChildren ? DisplayStyle.Flex : DisplayStyle.None;
+            childrenElem.style.display = style;
+            keywordHint.style.display = style;
             infoElem.style.display = DisplayStyle.Flex;
         }
 

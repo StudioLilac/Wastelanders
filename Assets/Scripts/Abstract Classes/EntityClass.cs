@@ -463,29 +463,39 @@ public abstract class EntityClass : SelectClass
     }
 
     // Applies the Stacks of the Specified Buff to the Card Roll Limits
-    private void ApplyBuffsToCard(ActionClass.RolledStats dup, string buffType)
+    private void ApplyBuffsToCard(RolledStats dup, string buffType)
     {
         CheckBuff(buffType);
         statusEffects[buffType].ApplyStacks(dup);
     }
 
     // Applies the Stacks of all Buffs to the Card Roll Limits
-    public void ApplyAllBuffsToCard(ActionClass.RolledStats dup)
+    public void ApplyAllBuffsToCard(RolledStats dup)
     {
-        foreach (string buff in  statusEffects.Keys)
+        foreach (string buff in statusEffects.Keys)
         {
             ApplyBuffsToCard(dup, buff);
         }
     }
 
-    public void ApplySingleUseEffects(ActionClass.RolledStats duplicateCard)
+    public void ApplySingleUseEffects(RolledStats duplicateCard)
     {
+        duplicateCard.OneTimeBuffs.Clear();
         foreach (string buff in statusEffects.Keys)
         {
             statusEffects[buff].ApplySingleUseEffects(duplicateCard);
         }
         //Single application will not be rendered in the hand but at runtime, so do not call the BuffUpdatedEvent 
         combatInfo.UpdateBuffs(statusEffects); 
+    }
+
+    public void OnAttackEnd(EntityClass? target, RolledStats dup)
+    {
+        foreach (string buff in statusEffects.Keys)
+        {
+            statusEffects[buff].OnAttackEnd(target, dup);
+        }
+        UpdateBuffs();
     }
 
     public int GetBuffStacks(string s)

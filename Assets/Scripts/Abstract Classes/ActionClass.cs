@@ -1,11 +1,11 @@
-using System;
-using System.Collections.Generic;
 using Steamworks;
+using System;
+using System.Collections;
+using System.Collections.Generic;
 using Systems.Persistence;
 using UI_Toolkit;
 using UnityEngine;
 using UtilClass;
-
 public record CardClicked(ActionClass Card) : IEvent;
 public record CardUsed<T>() : IEvent where T : ActionClass;
 public abstract class ActionClass : SelectClass
@@ -49,15 +49,11 @@ public abstract class ActionClass : SelectClass
 
     protected int lowerBound;
     protected int upperBound;
-    
     public bool Clashable { get; protected set; } = true;
-
-    protected RolledStats rolledCardStats = new (0, 0);
-
-    public RolledStats GetRolledStats()
-    {
-        return rolledCardStats;
-    }
+    
+    protected readonly RolledStats rolledCardStats = new();
+    private readonly List<Coroutine> pendingHits = new();
+    public RolledStats GetRolledStats() => rolledCardStats;
 
     public enum CardState
     {
@@ -163,6 +159,19 @@ public abstract class ActionClass : SelectClass
         }
     }
 
+    protected void StartDelayedHit(IEnumerator hit) => pendingHits.Add(StartCoroutine(hit));
+    public IEnumerator AwaitPendingHits()
+    {
+        for (int i = 0; i < pendingHits.Count; i++) yield return pendingHits[i];
+        pendingHits.Clear();
+    }
+
+    public void OnAttackEnd()
+    {
+        Origin.OnAttackEnd(Target, rolledCardStats);
+    }
+
+
     //Only called in a clash
     public virtual void OnDefendClash(ActionClass opposingCard)
     {
@@ -194,14 +203,6 @@ public abstract class ActionClass : SelectClass
         return rolledCardStats.ActualRoll;
     }
 
-    // Initializes a CardDup struct with the given stats of the Card to 
-    // modify further based on buffs
-    private void DupInit()
-    {
-        RolledStats oldDup = rolledCardStats;
-        rolledCardStats = new RolledStats(lowerBound, upperBound);
-        rolledCardStats.ActualRoll = oldDup.ActualRoll;
-    }
 
     public void ReduceRoll(int byValue)
     {
@@ -213,26 +214,35 @@ public abstract class ActionClass : SelectClass
         rolledCardStats.ActualRoll += byValue;
     }
 
+    // Called often by UI to render card stats.
     public void UpdateDup()
     {
-        DupInit();
-        Origin?.ApplyAllBuffsToCard(rolledCardStats);
+        BuildDup();
         UpdateText();
     }
 
+    // Called once during combat to commit all status effects
     public virtual void ApplyEffect()
     {
-        UpdateDup();
+        BuildDup();
         Origin?.ApplySingleUseEffects(rolledCardStats);
+        ModifyAppliedBuffs();
         UpdateText();
     }
+
+    private void BuildDup()
+    {
+        rolledCardStats.ResetState(lowerBound, upperBound);
+        Origin?.ApplyAllBuffsToCard(rolledCardStats);
+    }
+
+    protected virtual void ModifyAppliedBuffs() { }
 
     // Calculates Actual Damage/Block After Applying Buffs
     public virtual void RollDice()
     {
         rolledCardStats.ActualRoll = UnityEngine.Random.Range(rolledCardStats.RollFloor, rolledCardStats.RollCeiling + 1);
-
-        Origin.SetDice(rolledCardStats.ActualRoll);
+        Origin?.SetDice(rolledCardStats.ActualRoll);
     }
 
     public Sprite? GetIcon()
@@ -432,28 +442,6 @@ public abstract class ActionClass : SelectClass
         }
         return "";
     }
-
-
-    // class to Apply Buffs to so as to avoid modifying the cards
-    public class RolledStats
-    {
-        private readonly int baseRollFloor;
-        private readonly int baseRollCeiling;
-        public int ActualRoll { get; set; } = 0;
-        public int FloorBuffs { get; set; } = 0;
-        public int CeilingBuffs { get; set; } = 0;
-        public int RollFloor => Math.Clamp(value: baseRollFloor + FloorBuffs, min: 0 , max: RollCeiling);
-        public int RollCeiling => Math.Max(baseRollCeiling + CeilingBuffs, baseRollFloor);
-
-        //We want to render these one time buffs so we keep track of its name, lower and upper bound buffs to this card.
-        public (StatusEffect?, int floorBuff, int ceilingBuff) OneTimeBuffs { get; set; } = (null, 0, 0); 
-        public RolledStats(int rollFloor, int rollCeiling)
-        {
-            this.baseRollFloor = rollFloor;
-            this.baseRollCeiling = rollCeiling;
-        }
-    }
-
 }
 
 [Serializable]

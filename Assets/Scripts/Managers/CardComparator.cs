@@ -115,7 +115,11 @@ public class CardComparator : MonoBehaviour
             card1.CardIsUnstaggered();
             card2.CardIsUnstaggered();
         }
-        
+
+        yield return card1.AwaitPendingHits();
+        yield return card2.AwaitPendingHits();
+        card1.OnAttackEnd();
+        card2.OnAttackEnd();
         yield return new WaitForSeconds(COMBAT_BUFFER_TIME);
 
         foreach (EntityClass entity in deadEntities)
@@ -169,6 +173,9 @@ public class CardComparator : MonoBehaviour
             actionClass.OnHit();
         }
         actionClass.Origin.combatInfo.setDiceColor(Color.green);
+
+        yield return actionClass.AwaitPendingHits();
+        actionClass.OnAttackEnd();
         yield return new WaitForSeconds(COMBAT_BUFFER_TIME);
 
         foreach (EntityClass entity in deadEntities)
