@@ -1,3 +1,4 @@
+using Cinemachine;
 using DialogueScripts;
 using Entities;
 using FMOD.Studio;
@@ -21,7 +22,8 @@ namespace Dialogue.Epilogue
 
         [SerializeField] private bool jumpToCombat;
         [SerializeField] private bool instakill;
-
+        [SerializeField] private CinemachineVirtualCamera baseCamera;
+        [SerializeField] private CinemachineVirtualCamera dynamicCamera;
         [SerializeField] private GameObject background1;
         [SerializeField] private GameObject background2;
         [SerializeField] private GameObject world;
@@ -267,8 +269,8 @@ namespace Dialogue.Epilogue
 
             yield return DialogueBoxV2.Instance.Play(inBattleHint);
             yield return new WaitUntil(() => new GetGameState().Query() == GameState.GAME_WIN);
-            
-            CombatManager.Instance.GameState = GameState.OUT_OF_COMBAT;
+            baseCamera.transform.position = dynamicCamera.transform.position;
+            new SetGameState(GameState.AFTER_COMBAT).Invoke();
             GameStateManager.Instance.UpdateLevelProgress(StageInformation.Get<StageInformation.Season2>());
         }
 
