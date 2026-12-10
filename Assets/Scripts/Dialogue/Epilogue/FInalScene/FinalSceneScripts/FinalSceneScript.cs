@@ -101,13 +101,13 @@ namespace Cinematics
              .Line(Jackie, "...Why not,{800} you my babysitter or something?", lead: 400f, rate: 26f, hold: 1500f)
 
              .Narrate("Jackie puts her fist out.{400} Ives looks at it briefly.", lead: 400f, hold: 1700f)
-             .Line(Ives, "...Hah,{400} no.{800} Never was.", lead: 500f, rate: 14f, hold: 1100f)
-             .Narrate("And Ives meets it.", lead: 200f, hold: 1300f)
+             .Line(Ives, "...{800}Hah,{400} no.{800} Never was.", lead: 500f, rate: 14f, hold: 1100f)
+             .Narrate("And Ives meets it.", rate: 14f, hold: 1000f)
 
             // ---- The last exchange -----------------------------------------------
-             .Line(Ives, "Will you... take me with you one more time?", rate: 14f)
-             .Line(Jackie, "Yeah.{400} Wherever I am. Wherever I'll go.", lead: 200f, rate: 24f)
-             .Line(Ives, "Good...{1000} That's good...", lead: 200f, rate: 12f, hold: 1000f)
+             .Line(Ives, "Will you...{800} take me with you one more time?", rate: 16f)
+             .Line(Jackie, "Yeah.{400} Wherever I am. Wherever I'll go.", rate: 24f)
+             .Line(Ives, "Good...{1000} That's good...", rate: 12f, hold: 1000f)
 
              .Narrate("Ives lets out a long breath,{400} before she closes her eyes and leans on Jackie's back.",
                     lead: 400f, hold: 2300f)
