@@ -105,7 +105,7 @@ namespace Cinematics
              .Narrate("And Ives meets it.", rate: 14f, hold: 1000f)
 
             // ---- The last exchange -----------------------------------------------
-             .Line(Ives, "Will you...{800} take me with you one more time?", rate: 16f)
+             .Line(Ives, "Will you...{700} take me with you one more time?", lead: 100, rate: 16f)
              .Line(Jackie, "Yeah.{400} Wherever I am. Wherever I'll go.", rate: 24f)
              .Line(Ives, "Good...{1000} That's good...", rate: 12f, hold: 1000f)
 
@@ -118,7 +118,7 @@ namespace Cinematics
              .Narrate("Standing against the wind and snow,{700} Jackie turns towards the arm across her shoulder.",
                     lead: 400f, hold: 1700f)
 
-             .Line(Jackie, "Any time.", lead: 700f, rate: 18f, hold: 2000f)
+             .Line(Jackie, "Any time.", lead: 600f, rate: 18f, hold: 2000f)
 
              .Narrate("And begins the long trek back towards the firelight.",
                     lead: 1300f, rate: 22f, hold: 2400f, cue: "end");
