@@ -98,9 +98,9 @@ namespace Cinematics
              .Narrate("Jackie puts her right shoulder under Ives' shoulder, propping her up.", hold: 1700f)
 
              .Line(Ives, "...You're the one helping me off the floor now.", rate: 15f, hold: 1300f)
-             .Line(Jackie, "...Why not,{800} you my babysitter or something?", lead: 400f, rate: 26f, hold: 1500f)
+             .Line(Jackie, "...Why not,{800} you my babysitter or something?", lead: 300f, rate: 26f, hold: 1500f)
 
-             .Narrate("Jackie puts her fist out.{400} Ives looks at it briefly.", lead: 400f, hold: 1700f)
+             .Narrate("Jackie puts her fist out.{400} Ives looks at it briefly.", lead: 200f, hold: 1700f)
              .Line(Ives, "...{800}Hah,{400} no.{800} Never was.", lead: 500f, rate: 14f, hold: 1100f)
              .Narrate("And Ives meets it.", rate: 14f, hold: 1000f)
 
@@ -121,7 +121,7 @@ namespace Cinematics
              .Line(Jackie, "Any time.", lead: 600f, rate: 18f, hold: 2000f)
 
              .Narrate("And begins the long trek back towards the firelight.",
-                    lead: 1300f, rate: 22f, hold: 2400f, cue: "end");
+                    lead: 1300f, rate: 22f, hold: 3050f, cue: "end");
 
             return s.Build();
         }
