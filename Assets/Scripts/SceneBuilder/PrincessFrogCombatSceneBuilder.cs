@@ -1,10 +1,11 @@
-using System;
-using System.Collections.Generic;
-using System.Linq;
 using BountySystem;
 using Cards.EnemyCards.FrogCards;
 using Entities;
+using System;
+using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
+using static LevelSelectInformation.StageInformation;
 
 namespace SceneBuilder
 {
@@ -221,11 +222,34 @@ namespace SceneBuilder
         private void UpdateEnemyLayout()
         {
             List<EntityClass> spawns = new GetTeammates(EntityTeam.EnemyTeam).Query() ?? new();
+            spawns = spawns.OrderByDescending(x => x is QueenBeetle).ToList();
+            var containsQueen = spawns.Any(q => q is QueenBeetle);
 
-            var positions = PositionsFrom(enemiesPosition, EntityTeam.EnemyTeam, spawns.Count);
-            for (var i = 0; i < spawns.Count; i++)
+            if (!containsQueen && ContractExists(EnemySpawningContracts.QUEEN_BEETLE_SPAWN))
             {
-                spawns[i].SetReturnPosition(entityContainer.transform.position + positions[i]);
+                var positionCount = spawns.Count + 1;
+                var pos = PositionsFrom(enemiesPosition, EntityTeam.EnemyTeam, positionCount);
+                for (var i = 1; i < positionCount; i++)
+                {
+                    Vector3 returnPos = entityContainer.transform.position + pos[i];
+                    spawns[i - 1].SetReturnPosition(returnPos);
+                }
+            } else
+            {
+                var positions = PositionsFrom(enemiesPosition, EntityTeam.EnemyTeam, spawns.Count);
+                for (var i = 0; i < spawns.Count; i++)
+                {
+                    Vector3 queenBuffer = new(0, -1.2f, 0);
+                    Vector3 returnPosition = entityContainer.transform.position + positions[i];
+                    var notLast = i != spawns.Count - 1;
+                    var largeCount = spawns.Count > 4;
+                    var notQueenEntity = spawns[i] is not QueenBeetle;
+
+                    if (containsQueen && notQueenEntity && (!largeCount || notLast))
+                        returnPosition += queenBuffer;
+
+                    spawns[i].SetReturnPosition(returnPosition);
+                }
             }
         }
 
@@ -249,7 +273,7 @@ namespace SceneBuilder
 
         private Vector3[] PositionsFrom(Vector2 centerCoordinate, EntityTeam team, int count)
         {
-            var dx = -1f * Mathf.Sign(centerCoordinate.x);
+            var dx = DetermineDx(team, count);
             var dy = DetermineDY(team, count);
 
             var height = (count - 1) * dy;
@@ -264,9 +288,16 @@ namespace SceneBuilder
             return positions;
         }
 
+        float DetermineDx(EntityTeam team, int count) => team switch
+        {
+            EntityTeam.EnemyTeam when ContractExists(EnemySpawningContracts.QUEEN_BEETLE_SPAWN) => -1.5f,
+            EntityTeam.EnemyTeam => -1.2f,
+            EntityTeam.PlayerTeam => 1f,
+            _ => 1f,
+        };
+
         float DetermineDY(EntityTeam team, int count) => team switch {
-            EntityTeam.EnemyTeam when ContractExists(EnemySpawningContracts.QUEEN_BEETLE_SPAWN) && count == 2 => 2.5f,
-            EntityTeam.EnemyTeam when ContractExists(EnemySpawningContracts.QUEEN_BEETLE_SPAWN) => 1.4f,
+            EntityTeam.EnemyTeam when ContractExists(EnemySpawningContracts.QUEEN_BEETLE_SPAWN) => 1.2f,
             EntityTeam.PlayerTeam => 1.1f,
             _ => 1f,
         };
