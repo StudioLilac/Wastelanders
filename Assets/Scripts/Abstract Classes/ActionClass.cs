@@ -232,7 +232,7 @@ public abstract class ActionClass : SelectClass
 
     private void BuildDup()
     {
-        rolledCardStats.ResetState(lowerBound, upperBound);
+        rolledCardStats.ResetState(CardType, lowerBound, upperBound);
         Origin?.ApplyAllBuffsToCard(rolledCardStats);
     }
 

@@ -8,6 +8,7 @@ public class RolledStats
 {
     private int baseRollFloor;
     private int baseRollCeiling;
+    public CardType CardType { get; private set; }
     public int ActualRoll { get; set; } = 0;
     public List<BuffAmount> FloorBuffs { get; } = new();
     public List<BuffAmount> CeilingBuffs { get; } = new();
@@ -17,8 +18,9 @@ public class RolledStats
     //We want to render these one time buffs so we keep track of its name, lower and upper bound buffs to this card.
     public List<OneTimeBuff> OneTimeBuffs { get; } = new();
 
-    public void ResetState(int rollFloor, int rollCeiling)
+    public void ResetState(CardType cardType, int rollFloor, int rollCeiling)
     {
+        this.CardType = cardType;
         this.baseRollFloor = rollFloor;
         this.baseRollCeiling = rollCeiling;
         FloorBuffs.Clear();

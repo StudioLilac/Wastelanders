@@ -14,7 +14,7 @@ public class CalmTheMind : StaffCards
         Speed = 5;
         
         myName = "Calm The Mind";
-        description = "Block, then gain 1 Flow before each Action this turn. If not staggered, regain the Flow spent by this Action.";
+        description = "Block, then gain 1 Flow before each Action this turn.";
         
         base.Initialize();
         CardType = CardType.Defense;
@@ -25,7 +25,6 @@ public class CalmTheMind : StaffCards
     {
         base.CardIsUnstaggered();
         ActivateEffect();
-        rolledCardStats.OneTimeBuffs.Where(b => b.Source is Flow).ForEach(b => b.SideEffect = null);
     }
 
     public override void OnCardStagger()

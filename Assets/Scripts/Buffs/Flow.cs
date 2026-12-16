@@ -13,6 +13,7 @@ public class Flow : StatusEffect
 
     public override void ApplySingleUseEffects(RolledStats dup)
     {
+        if (dup.CardType == CardType.Defense) return;
         dup.FloorBuffs.Add(new BuffAmount { Amount = buffStacks, Source = this });
         dup.CeilingBuffs.Add(new BuffAmount { Amount = buffStacks, Source = this });
         dup.OneTimeBuffs.Add(new OneTimeBuff { Source = this, SideEffect = new ConsumeFlow(this, buffStacks), FloorBuff = buffStacks, CeilingBuff = buffStacks });
