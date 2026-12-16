@@ -26,6 +26,7 @@ namespace UI_Toolkit
         private VisualElement infoElem = null!;
         private ScrollView childrenElem = null!;
         private Label deckInfoLabel = null!;
+        private Label keywordHint = null!;
 
         private bool childrenFaded;
 
@@ -38,6 +39,7 @@ namespace UI_Toolkit
             this.Answer<GetHandElement, VisualElement?>(_ => handElem);
             infoElem = rootElem.Q<VisualElement>("layout-info-container");
             childrenElem = rootElem.Q<ScrollView>("children-container");
+            keywordHint = infoElem.Q<Label>("keyword-hint");
             if (glossaryNodeTemplate == null)
                 throw new Exception($"{nameof(glossaryNodeTemplate)} unset");
             rootDocument.panelSettings.sortingOrder = UISortOrder.Hudv2.GetOrder();
@@ -121,7 +123,6 @@ namespace UI_Toolkit
             card.WithAttrsFromActionClass(ac);
 
             var desc = infoElem.Q<Label>("txt-blurb");
-            var keywordHint = infoElem.Q<Label>("keyword-hint");
             desc.text = ac.GenerateCardDescription();
             desc.ClearClassList();
             desc.AddToClassList(ac.IsPlayedByPlayer() ? "blurb-player" : "blurb-enemy");
@@ -238,6 +239,7 @@ namespace UI_Toolkit
                 child.experimental.animation.Start(1f, FADED_OPACITY, 300, (el, val) => el.style.opacity = val);
             }
             childrenFaded = true;
+            keywordHint.style.color = new StyleColor(Color.white);
         }
 
         private void UnfadeChildren()
@@ -248,6 +250,7 @@ namespace UI_Toolkit
                 child.experimental.animation.Start(FADED_OPACITY, 1f, 300, (el, val) => el.style.opacity = val);
             }
             childrenFaded = false;
+            keywordHint.style.color = new StyleColor(new Color(255, 215, 0)); // gold
         }
     }
 }
