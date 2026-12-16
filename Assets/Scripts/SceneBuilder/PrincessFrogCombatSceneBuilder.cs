@@ -222,20 +222,34 @@ namespace SceneBuilder
         private void UpdateEnemyLayout()
         {
             List<EntityClass> spawns = new GetTeammates(EntityTeam.EnemyTeam).Query() ?? new();
-            var positions = PositionsFrom(enemiesPosition, EntityTeam.EnemyTeam, spawns.Count);
-            for (var i = 0; i < spawns.Count; i++)
-            {
-                Vector3 queenBuffer = new(0, -1.2f, 0);
-                Vector3 returnPosition = entityContainer.transform.position + positions[i];
-                var containsQueen = spawns.Any(q => q is QueenBeetle);
-                var notLast = i != spawns.Count - 1;
-                var largeCount = spawns.Count > 4;
-                var notQueenEntity = spawns[i] is not QueenBeetle;
+            spawns = spawns.OrderByDescending(x => x is QueenBeetle).ToList();
+            var containsQueen = spawns.Any(q => q is QueenBeetle);
 
-                if (containsQueen && notQueenEntity && (!largeCount || notLast))
-                    returnPosition += queenBuffer;
-                
-                spawns[i].SetReturnPosition(returnPosition);
+            if (!containsQueen && ContractExists(EnemySpawningContracts.QUEEN_BEETLE_SPAWN))
+            {
+                var positionCount = spawns.Count + 1;
+                var pos = PositionsFrom(enemiesPosition, EntityTeam.EnemyTeam, positionCount);
+                for (var i = 1; i < positionCount; i++)
+                {
+                    Vector3 returnPos = entityContainer.transform.position + pos[i];
+                    spawns[i - 1].SetReturnPosition(returnPos);
+                }
+            } else
+            {
+                var positions = PositionsFrom(enemiesPosition, EntityTeam.EnemyTeam, spawns.Count);
+                for (var i = 0; i < spawns.Count; i++)
+                {
+                    Vector3 queenBuffer = new(0, -1.2f, 0);
+                    Vector3 returnPosition = entityContainer.transform.position + positions[i];
+                    var notLast = i != spawns.Count - 1;
+                    var largeCount = spawns.Count > 4;
+                    var notQueenEntity = spawns[i] is not QueenBeetle;
+
+                    if (containsQueen && notQueenEntity && (!largeCount || notLast))
+                        returnPosition += queenBuffer;
+
+                    spawns[i].SetReturnPosition(returnPosition);
+                }
             }
         }
 
